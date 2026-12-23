@@ -29,7 +29,7 @@ class ChannelAdapter(
         h.name.text = if (fav) "★ ${ch.name}" else ch.name
         h.group.text = ch.group
         if (ch.logo.isNotBlank()) Glide.with(h.logo).load(ch.logo).fitCenter().into(h.logo)
-        else h.logo.setImageResource(R.mipmap.ic_launcher)
+        else h.logo.setImageResource(R.drawable.ic_launcher)
         h.itemView.setOnFocusChangeListener { v, focused ->
             v.animate().scaleX(if (focused) 1.06f else 1f).scaleY(if (focused) 1.06f else 1f).setDuration(120).start()
             if (focused) onFocus?.invoke(ch)
