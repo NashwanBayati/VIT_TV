@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="60dp" android:background="#F4F8FF" android:layoutDirection="rtl">
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="إضافة قائمة M3U" android:textColor="#071A3A" android:textSize="38sp" android:textStyle="bold"/>
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="الصق رابط قائمة التشغيل الخاصة بك. لا يضيف التطبيق أي قنوات جاهزة." android:textColor="#405A7D" android:textSize="20sp"/>
+  <EditText android:id="@+id/url" android:layout_width="900dp" android:layout_height="64dp" android:layout_marginTop="28dp" android:hint="https://example.com/playlist.m3u" android:inputType="textUri" android:singleLine="true" android:background="@drawable/bg_input" android:padding="16dp" android:textSize="20sp" android:layoutDirection="ltr" android:textAlignment="viewStart"/>
+  <Button android:id="@+id/load" android:layout_width="320dp" android:layout_height="58dp" android:layout_marginTop="22dp" android:text="إضافة القائمة" android:background="@drawable/bg_button" android:textColor="#FFFFFF" android:textSize="21sp"/>
+  <ProgressBar android:id="@+id/progress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:visibility="gone"/>
+  <TextView android:id="@+id/error" android:layout_width="900dp" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:textColor="#B00020" android:textSize="19sp" android:gravity="center"/>
+</LinearLayout>

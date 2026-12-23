@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="14dp">
+  <TextView android:id="@+id/rowTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="28dp" android:paddingEnd="28dp" android:textColor="#071A3A" android:textSize="25sp" android:textStyle="bold"/>
+  <androidx.recyclerview.widget.RecyclerView android:id="@+id/rowList" android:layout_width="match_parent" android:layout_height="168dp" android:paddingStart="20dp" android:paddingEnd="20dp" android:clipToPadding="false"/>
+</LinearLayout>

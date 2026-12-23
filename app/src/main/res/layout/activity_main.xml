@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#F4F8FF" android:layoutDirection="rtl">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="28dp" android:paddingEnd="28dp" android:background="#071A3A">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="▶ VIT TV" android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold"/>
+    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="  تلفزيونك.. بكل سهولة" android:textColor="#BFD7FF" android:textSize="16sp"/>
+    <Button android:id="@+id/btnHome" android:layout_width="wrap_content" android:layout_height="44dp" android:text="الرئيسية" android:background="@drawable/bg_button" android:textColor="#FFFFFF"/>
+    <Button android:id="@+id/btnSearch" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_marginStart="10dp" android:text="🔎 بحث" android:background="@drawable/bg_button" android:textColor="#FFFFFF"/>
+    <Button android:id="@+id/btnFavorites" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_marginStart="10dp" android:text="★ المفضلة" android:background="@drawable/bg_button" android:textColor="#FFFFFF"/>
+    <Button android:id="@+id/btnAdd" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_marginStart="10dp" android:text="＋ قائمة M3U" android:background="@drawable/bg_button" android:textColor="#FFFFFF"/>
+  </LinearLayout>
+  <ScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="36dp">
+      <LinearLayout android:id="@+id/hero" android:layout_width="match_parent" android:layout_height="210dp" android:layout_margin="24dp" android:orientation="vertical" android:gravity="center_vertical" android:padding="34dp" android:background="@drawable/bg_hero" android:focusable="true">
+        <TextView android:id="@+id/heroKicker" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مشغل M3U فارغ" android:textColor="#BFD7FF" android:textSize="18sp"/>
+        <TextView android:id="@+id/heroTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="أضف قائمتك وابدأ المشاهدة" android:textColor="#FFFFFF" android:textSize="38sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/heroSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="لا توجد قنوات جاهزة داخل التطبيق — أنت تضيف رابط M3U الخاص بك" android:textColor="#E3EEFF" android:textSize="19sp"/>
+        <Button android:id="@+id/btnHero" android:layout_width="220dp" android:layout_height="52dp" android:layout_marginTop="16dp" android:text="＋ إضافة القائمة" android:background="@drawable/bg_button" android:textColor="#FFFFFF" android:textSize="19sp"/>
+      </LinearLayout>
+      <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="28dp" android:paddingEnd="28dp" android:textColor="#405A7D" android:textSize="17sp"/>
+      <LinearLayout android:id="@+id/rows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+    </LinearLayout>
+  </ScrollView>
+</LinearLayout>
