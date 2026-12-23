@@ -53,7 +53,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--blue)
     </div>
     <div id="status" role="status"></div>
     <p class="note">التطبيق ما يحتوي أي قنوات جاهزة. الرابط والمفضلة وسجل المشاهدة تنحفظ بمتصفحك فقط (localStorage)، وما تنرسل لأي خادم من عندنا.</p>
-    <div class="warn">⚠️ بالمتصفح ممكن بعض الروابط ما تشتغل بسبب <b>CORS</b> (الموقع يمنع القراءة من صفحة ثانية) أو لأن الرابط <b>http</b> والصفحة <b>https</b>. هذا حدّ المتصفح فقط — تطبيق Android TV ما عنده هالحدّ. إذا فشل الرابط، جرّب لصق محتوى ملف M3U أو رفعه من تحت.</div>
+    <div class="warn">⚠️ إذا منع المتصفح جلب الرابط بسبب <b>CORS</b> أو لأنه <b>http</b>، راح نجرب تلقائياً خوادم وسيطة عامة (Proxy) حتى توصل القائمة. تنبيه: بهالحالة رابط قائمتك يمر عبر الخادم الوسيط، فإذا بيه اسم مستخدم وكلمة مرور وتريد خصوصية أكثر، الصق محتوى الملف أو ارفعه من تحت، أو استخدم تطبيق Android TV.</div>
     <details>
       <summary>لصق محتوى M3U أو رفع ملف بدل الرابط</summary>
       <textarea id="paste" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;...&quot; group-title=&quot;أخبار&quot;,اسم القناة&#10;https://.../stream.m3u8"></textarea>
@@ -198,18 +198,39 @@ function accept(text,sourceLabel){
   setStatus("تم تحميل "+channels.length+" قناة بـ"+groups+" مجموعة من "+sourceLabel+" ✓ اختار قناة للتشغيل.","ok");
   render();
 }
+const PROXIES=[
+  {name:"وسيط 1",make:u=>"https://corsproxy.io/?url="+encodeURIComponent(u)},
+  {name:"وسيط 2",make:u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
+  {name:"وسيط 3",make:u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)},
+  {name:"وسيط 4",make:u=>"https://proxy.corsfix.com/?"+u},
+  {name:"وسيط 5",make:u=>"https://cors.eu.org/"+u}
+];
+async function fetchText(url,ms){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||20000);
+  try{
+    const r=await fetch(url,{signal:ctl.signal,cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const text=await r.text();
+    if(!/#EXTM3U|#EXTINF/i.test(text))throw new Error("الرد مو قائمة M3U");
+    return text;
+  }finally{clearTimeout(t)}
+}
 $("load").onclick=async()=>{
   const url=$("url").value.trim();
   if(!safeUrl(url)){setStatus("اكتب رابط M3U صحيح يبدأ بـ http أو https.","err");return}
   store.set("playlistUrl",url);
-  setStatus("جارٍ تحميل القائمة…");
-  try{
-    const r=await fetch(url);
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    accept(await r.text(),"الرابط");
-  }catch(e){
-    setStatus("تعذر جلب الرابط بالمتصفح ("+e.message+"). السبب غالباً CORS أو http داخل صفحة https. جرّب لصق محتوى الملف أو رفعه، أو جرّب نفس الرابط بتطبيق Android TV.","err");
+  const attempts=[{name:"مباشرة",make:u=>u},...PROXIES];
+  let lastErr="";
+  for(let i=0;i<attempts.length;i++){
+    const a=attempts[i];
+    setStatus(i===0?"جارٍ تحميل القائمة…":"المتصفح منع الجلب المباشر، دا أجرب "+a.name+" ("+i+" من "+PROXIES.length+")…");
+    try{
+      const text=await fetchText(a.make(url));
+      accept(text,i===0?"الرابط":"الرابط عبر "+a.name);
+      return;
+    }catch(e){lastErr=e&&e.name==="AbortError"?"انتهت مهلة الانتظار":(e.message||"Load failed")}
   }
+  setStatus("تعذر جلب القائمة حتى عبر الوسطاء ("+lastErr+"). تأكد أن الرابط شغال وما منتهي، أو الصق محتوى ملف M3U أو ارفعه من تحت. نفس الرابط ممكن يشتغل بتطبيق Android TV لأن ما عنده حدّ CORS.","err");
 };
 $("url").addEventListener("keydown",e=>{if(e.key==="Enter")$("load").click()});
 $("loadPaste").onclick=()=>accept($("paste").value,"المحتوى الملصوق");
