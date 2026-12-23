@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIT TV — نسخة الويب التجريبية</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<style>
+:root{--blue:#0645b8;--blue2:#0b63e5;--bg:#eef4ff;--card:#fff;--text:#10233f;--muted:#5b6b82;--line:#d7e3f5}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#dbe9ff,var(--bg) 320px);color:var(--text)}
+header{padding:22px 4vw 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:58px;height:58px;border-radius:16px;background:linear-gradient(145deg,var(--blue2),var(--blue));color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:0 10px 24px rgba(6,69,184,.3)}
+h1{margin:0;font-size:34px}h1 span{color:var(--blue)}.sub{color:var(--muted);margin-top:2px}
+main{padding:10px 4vw 50px}.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 28px rgba(16,35,63,.08);margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}input[type=url],input[type=search],textarea{flex:1;min-width:240px;padding:13px 15px;border:1.5px solid var(--line);border-radius:13px;font-size:16px;background:#f8fbff;color:var(--text)}
+textarea{width:100%;min-height:110px;direction:ltr;text-align:left}
+button{border:0;border-radius:13px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+button.ghost{background:#e7efff;color:var(--blue)}button:active{transform:scale(.98)}
+.note{color:var(--muted);line-height:1.8;font-size:14.5px}.warn{background:#fff7e6;border:1px solid #f2d492;border-radius:13px;padding:12px 15px;line-height:1.8;font-size:14.5px}
+#status{font-weight:700;margin-top:10px;min-height:24px}.ok{color:#137333}.err{color:#b3261e}
+#playerWrap{display:none;background:#071733;border-radius:20px;overflow:hidden;box-shadow:0 14px 36px rgba(7,23,51,.35);margin:16px 0}
+video{width:100%;max-height:68vh;background:#000;display:block}
+.now{display:flex;align-items:center;gap:12px;padding:13px 17px;color:#fff;flex-wrap:wrap}.now b{font-size:20px}.now .grp{color:#a9c6f5}
+.now button{background:rgba(255,255,255,.14);padding:9px 15px}
+h2{margin:26px 2px 10px;font-size:23px}.count{color:var(--muted);font-size:15px;font-weight:400}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory}
+.card{flex:0 0 196px;scroll-snap-align:start;background:var(--card);border:2px solid transparent;border-radius:18px;padding:14px;cursor:pointer;box-shadow:0 6px 20px rgba(16,35,63,.09);position:relative;text-align:center}
+.card:hover,.card:focus{border-color:var(--blue2);outline:none;transform:translateY(-3px)}
+.card img,.ph{width:100%;height:104px;object-fit:contain;border-radius:12px;background:linear-gradient(145deg,#e7efff,#f8fbff);padding:8px}
+.ph{display:grid;place-items:center;font-size:40px;color:var(--blue);font-weight:900}
+.card .name{font-weight:800;margin-top:10px;line-height:1.45;min-height:44px;word-break:break-word}
+.card .grp{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star{position:absolute;top:8px;inset-inline-start:8px;background:#fff;color:#f2a900;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;padding:0;font-size:19px;line-height:1;z-index:2}
+.empty{color:var(--muted);padding:8px 2px 18px;line-height:1.9}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}
+@media(max-width:640px){.card{flex-basis:158px}h1{font-size:28px}button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">VIT</div>
+  <div>
+    <h1>VIT <span>TV</span></h1>
+    <div class="sub">نسخة الويب التجريبية — مشغل M3U فارغ، أنت تضيف رابطك بنفسك</div>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <div class="row">
+      <input id="url" type="url" dir="ltr" placeholder="https://example.com/playlist.m3u" aria-label="رابط M3U">
+      <button id="load">تحميل القنوات</button>
+      <button id="clear" class="ghost">مسح</button>
+    </div>
+    <div id="status" role="status"></div>
+    <p class="note">التطبيق ما يحتوي أي قنوات جاهزة. الرابط والمفضلة وسجل المشاهدة تنحفظ بمتصفحك فقط (localStorage)، وما تنرسل لأي خادم من عندنا.</p>
+    <div class="warn">⚠️ بالمتصفح ممكن بعض الروابط ما تشتغل بسبب <b>CORS</b> (الموقع يمنع القراءة من صفحة ثانية) أو لأن الرابط <b>http</b> والصفحة <b>https</b>. هذا حدّ المتصفح فقط — تطبيق Android TV ما عنده هالحدّ. إذا فشل الرابط، جرّب لصق محتوى ملف M3U أو رفعه من تحت.</div>
+    <details>
+      <summary>لصق محتوى M3U أو رفع ملف بدل الرابط</summary>
+      <textarea id="paste" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;...&quot; group-title=&quot;أخبار&quot;,اسم القناة&#10;https://.../stream.m3u8"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="loadPaste">تشغيل المحتوى الملصوق</button>
+        <input id="file" type="file" accept=".m3u,.m3u8,text/plain" aria-label="رفع ملف M3U">
+      </div>
+    </details>
+  </section>
+
+  <section id="playerWrap">
+    <video id="video" controls playsinline></video>
+    <div class="now">
+      <b id="nowName"></b><span class="grp" id="nowGroup"></span>
+      <button id="favNow">☆ مفضلة</button>
+      <button id="closePlayer">إغلاق</button>
+      <span id="playErr" style="color:#ffb4ab"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="searchPanel" style="display:none">
+    <input id="search" type="search" placeholder="🔎 ابحث عن قناة…" aria-label="بحث عن قناة" style="width:100%">
+  </section>
+
+  <div id="rows"></div>
+  <p class="empty" id="empty">بعد ما تحمل قائمتك، تظهر هنا صفوف: متابعة المشاهدة، المفضلة، ثم مجموعات قنواتك.</p>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={
+  get(k,d){try{const v=localStorage.getItem("vittv."+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("vittv."+k,JSON.stringify(v))}catch(e){}}
+};
+let channels=[], current=null, hls=null;
+let favorites=store.get("favorites",[]);   // [{name,url,logo,group}]
+let recent=store.get("recent",[]);
+const key=c=>c.url+"|"+c.name;
+const isFav=c=>favorites.some(f=>key(f)===key(c));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function setStatus(msg,cls){const s=$("status");s.textContent=msg;s.className=cls||""}
+
+function parseM3U(text){
+  const out=[];let cur=null,group="";
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim();if(!line)continue;
+    if(line.startsWith("#EXTINF")){
+      const attrs={};
+      for(const m of line.matchAll(/([\w-]+)="([^"]*)"/g))attrs[m[1].toLowerCase()]=m[2];
+      const comma=line.indexOf(",");
+      cur={name:(comma>=0?line.slice(comma+1):"").trim()||attrs["tvg-name"]||"قناة",
+           logo:safeUrl(attrs["tvg-logo"]||""),group:(attrs["group-title"]||group||"بدون مجموعة").trim(),url:""};
+    }else if(line.startsWith("#EXTGRP:")){
+      group=line.slice(8).trim();
+    }else if(line.startsWith("#")){
+      continue;
+    }else if(cur){
+      cur.url=line;if(safeUrl(cur.url))out.push(cur);cur=null;
+    }
+  }
+  return out;
+}
+
+function card(c){
+  const el=document.createElement("div");el.className="card";el.tabIndex=0;
+  el.innerHTML='<button class="star" title="مفضلة" aria-label="مفضلة">'+(isFav(c)?"★":"☆")+"</button>"+
+    (c.logo?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(c.logo)+'" alt="">'
+           :'<div class="ph">'+esc((c.name||"V").trim().charAt(0).toUpperCase())+"</div>")+
+    '<div class="name">'+esc(c.name)+'</div><div class="grp">'+esc(c.group)+"</div>";
+  const img=el.querySelector("img");
+  if(img)img.onerror=()=>{const d=document.createElement("div");d.className="ph";d.textContent=(c.name||"V").trim().charAt(0).toUpperCase();img.replaceWith(d)};
+  el.querySelector(".star").onclick=e=>{e.stopPropagation();toggleFav(c)};
+  el.onclick=()=>play(c);
+  el.onkeydown=e=>{if(e.key==="Enter")play(c)};
+  return el;
+}
+function section(title,list){
+  if(!list.length)return null;
+  const wrap=document.createElement("section");
+  wrap.innerHTML="<h2>"+esc(title)+' <span class="count">('+list.length+")</span></h2>";
+  const strip=document.createElement("div");strip.className="strip";
+  list.slice(0,300).forEach(c=>strip.appendChild(card(c)));
+  wrap.appendChild(strip);return wrap;
+}
+function render(){
+  const q=$("search").value.trim().toLowerCase();
+  const rows=$("rows");rows.innerHTML="";
+  $("empty").style.display=channels.length?"none":"block";
+  $("searchPanel").style.display=channels.length?"block":"none";
+  if(q){
+    const hits=channels.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));
+    const s=section("نتائج البحث",hits);
+    rows.appendChild(s||Object.assign(document.createElement("p"),{className:"empty",textContent:"لا توجد قناة مطابقة للبحث."}));
+    return;
+  }
+  [section("متابعة المشاهدة",recent),section("المفضلة",favorites)].forEach(s=>s&&rows.appendChild(s));
+  const groups=new Map();
+  channels.forEach(c=>{if(!groups.has(c.group))groups.set(c.group,[]);groups.get(c.group).push(c)});
+  groups.forEach((list,g)=>{const s=section(g,list);s&&rows.appendChild(s)});
+  if(channels.length&&!rows.children.length)rows.appendChild(section("جميع القنوات",channels));
+}
+function toggleFav(c){
+  favorites=isFav(c)?favorites.filter(f=>key(f)!==key(c)):[{name:c.name,url:c.url,logo:c.logo,group:c.group},...favorites];
+  store.set("favorites",favorites);render();syncFavBtn();
+}
+function syncFavBtn(){if(current)$("favNow").textContent=isFav(current)?"★ بالمفضلة":"☆ مفضلة"}
+
+function play(c){
+  current=c;
+  recent=[{name:c.name,url:c.url,logo:c.logo,group:c.group},...recent.filter(r=>key(r)!==key(c))].slice(0,30);
+  store.set("recent",recent);
+  $("playerWrap").style.display="block";
+  $("nowName").textContent=c.name;$("nowGroup").textContent=c.group;$("playErr").textContent="";
+  syncFavBtn();render();
+  $("playerWrap").scrollIntoView({behavior:"smooth",block:"start"});
+  const v=$("video");
+  if(hls){hls.destroy();hls=null}
+  v.removeAttribute("src");v.load();
+  const fail=()=>{$("playErr").textContent="تعذر تشغيل البث بالمتصفح — ممكن CORS أو صيغة غير مدعومة. جرّب قناة ثانية؛ تطبيق التلفزيون ما عنده حدّ CORS."};
+  if(window.Hls&&Hls.isSupported()&&/\.m3u8(\?|$)/i.test(c.url)){
+    hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
+    hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fail()});
+  }else{
+    v.src=c.url;v.play().catch(()=>{});
+    v.onerror=fail;
+  }
+}
+$("closePlayer").onclick=()=>{
+  const v=$("video");v.pause();if(hls){hls.destroy();hls=null}
+  v.removeAttribute("src");v.load();$("playerWrap").style.display="none";current=null;
+};
+$("favNow").onclick=()=>current&&toggleFav(current);
+$("search").oninput=render;
+
+function accept(text,sourceLabel){
+  channels=parseM3U(text);
+  if(!channels.length){setStatus("ما لكيت قنوات صالحة بـ"+sourceLabel+". تأكد أنه ملف M3U صحيح.","err");render();return}
+  const groups=new Set(channels.map(c=>c.group)).size;
+  setStatus("تم تحميل "+channels.length+" قناة بـ"+groups+" مجموعة من "+sourceLabel+" ✓ اختار قناة للتشغيل.","ok");
+  render();
+}
+$("load").onclick=async()=>{
+  const url=$("url").value.trim();
+  if(!safeUrl(url)){setStatus("اكتب رابط M3U صحيح يبدأ بـ http أو https.","err");return}
+  store.set("playlistUrl",url);
+  setStatus("جارٍ تحميل القائمة…");
+  try{
+    const r=await fetch(url);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    accept(await r.text(),"الرابط");
+  }catch(e){
+    setStatus("تعذر جلب الرابط بالمتصفح ("+e.message+"). السبب غالباً CORS أو http داخل صفحة https. جرّب لصق محتوى الملف أو رفعه، أو جرّب نفس الرابط بتطبيق Android TV.","err");
+  }
+};
+$("url").addEventListener("keydown",e=>{if(e.key==="Enter")$("load").click()});
+$("loadPaste").onclick=()=>accept($("paste").value,"المحتوى الملصوق");
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(f)accept(await f.text(),"الملف");
+};
+$("clear").onclick=()=>{
+  channels=[];$("url").value="";$("paste").value="";store.set("playlistUrl","");
+  setStatus("انمسحت القائمة من الشاشة. المفضلة وسجل المشاهدة بقوا محفوظين بالمتصفح.");render();
+};
+const saved=store.get("playlistUrl","");
+if(saved){$("url").value=saved;setStatus("رابطك السابق محفوظ بالمتصفح — اضغط «تحميل القنوات» حتى ترجع قنواتك.")}
+render();
+</script>
+</body>
+</html>
