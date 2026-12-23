@@ -17,7 +17,10 @@ textarea{width:100%;min-height:110px;direction:ltr;text-align:left}
 button{border:0;border-radius:13px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
 button.ghost{background:#e7efff;color:var(--blue)}button:active{transform:scale(.98)}
 .note{color:var(--muted);line-height:1.8;font-size:14.5px}.warn{background:#fff7e6;border:1px solid #f2d492;border-radius:13px;padding:12px 15px;line-height:1.8;font-size:14.5px}
-#status{font-weight:700;margin-top:10px;min-height:24px}.ok{color:#137333}.err{color:#b3261e}
+#status{font-weight:700;margin-top:10px;min-height:24px;line-height:1.8}.ok{color:#137333}.err{color:#b3261e}
+#failHelp{display:none;margin-top:14px;background:#fff7e6;border:1.5px solid #f2d492;border-radius:16px;padding:16px 18px;line-height:1.9}
+#failHelp h3{margin:0 0 6px;font-size:19px}#failHelp ol{margin:6px 0;padding-inline-start:22px}
+#failHelp .row{margin-top:10px}#failHelp a.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border-radius:13px;padding:13px 20px;font-weight:700;font-size:16px}
 #playerWrap{display:none;background:#071733;border-radius:20px;overflow:hidden;box-shadow:0 14px 36px rgba(7,23,51,.35);margin:16px 0}
 video{width:100%;max-height:68vh;background:#000;display:block}
 .now{display:flex;align-items:center;gap:12px;padding:13px 17px;color:#fff;flex-wrap:wrap}.now b{font-size:20px}.now .grp{color:#a9c6f5}
@@ -52,8 +55,22 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--blue)
       <button id="clear" class="ghost">مسح</button>
     </div>
     <div id="status" role="status"></div>
-    <p class="note">التطبيق ما يحتوي أي قنوات جاهزة. الرابط والمفضلة وسجل المشاهدة تنحفظ بمتصفحك فقط (localStorage)، وما تنرسل لأي خادم من عندنا.</p>
-    <div class="warn">⚠️ إذا منع المتصفح جلب الرابط بسبب <b>CORS</b> أو لأنه <b>http</b>، راح نجرب تلقائياً خوادم وسيطة عامة (Proxy) حتى توصل القائمة. تنبيه: بهالحالة رابط قائمتك يمر عبر الخادم الوسيط، فإذا بيه اسم مستخدم وكلمة مرور وتريد خصوصية أكثر، الصق محتوى الملف أو ارفعه من تحت، أو استخدم تطبيق Android TV.</div>
+    <div id="failHelp">
+      <h3>ما وصلت القائمة؟ سوّيها يدوياً بهالخطوات 👇</h3>
+      <ol>
+        <li>اضغط زر <b>«افتح رابطي لتنزيل الملف»</b> تحت — راح يفتح رابطك الكامل بتبويب جديد بالمتصفح.</li>
+        <li>إذا نزل ملف (غالباً اسمه ينتهي بـ <b>.m3u</b>) احفظه بجهازك. وإذا ظهر نص طويل يبدأ بـ <b>#EXTM3U</b>، حدّد الكل وانسخه.</li>
+        <li>ارجع لهالصفحة واضغط <b>«ارفع ملف M3U»</b> واختار الملف اللي نزلته — أو الصق النص المنسوخ بخانة اللصق تحت. راح تطلع قنواتك مباشرة.</li>
+      </ol>
+      <p class="note" style="margin:4px 0">ملاحظة: حتى بعد ما تطلع القنوات، تشغيل بعضها بالمتصفح ممكن يبقى محجوباً لأن البث <b>http</b> أو بسبب <b>CORS</b>. تطبيق Android TV ما عنده هالحدّ، ونفس الرابط يشتغل بيه عادة بدون هالمشاكل. ورفع الملف أأمن لخصوصيتك من الوسطاء، لأن رابطك وبياناتك ما يمرون عبر أي خادم وسيط.</p>
+      <div class="row">
+        <a id="openLinkBtn" class="btn" href="#" target="_blank" rel="noopener noreferrer">افتح رابطي لتنزيل الملف</a>
+        <button id="uploadBtn" type="button">ارفع ملف M3U</button>
+        <button id="pasteBtn" type="button" class="ghost">الصق المحتوى</button>
+      </div>
+    </div>
+    <p class="note">التطبيق ما يحتوي أي قنوات جاهزة. الرابط والمفضلة وسجل المشاهدة تنحفظ بمتصفحك فقط (localStorage)، وما تنرسل لأي خادم من عندنا. روابط Xtream Codes اللي تنتهي بـ <b>get.php</b> نكملها تلقائياً بصيغة مناسبة للمتصفح (HLS).</p>
+    <div class="warn">⚠️ إذا منع المتصفح جلب الرابط بسبب <b>CORS</b> أو لأنه <b>http</b>، راح نجرب نسخة <b>https</b> من نفس الخادم أولاً، وبعدها خوادم وسيطة عامة (Proxy) حتى توصل القائمة. تنبيه: عبر الوسيط رابط قائمتك يمر بخادم عام، فإذا بيه اسم مستخدم وكلمة مرور، <b>رفع الملف أأمن</b> — نزّل الملف من رابطك وارفعه من تحت، أو استخدم تطبيق Android TV.</div>
     <details>
       <summary>لصق محتوى M3U أو رفع ملف بدل الرابط</summary>
       <textarea id="paste" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;...&quot; group-title=&quot;أخبار&quot;,اسم القناة&#10;https://.../stream.m3u8"></textarea>
@@ -174,13 +191,16 @@ function play(c){
   const v=$("video");
   if(hls){hls.destroy();hls=null}
   v.removeAttribute("src");v.load();
-  const fail=()=>{$("playErr").textContent="تعذر تشغيل البث بالمتصفح — ممكن CORS أو صيغة غير مدعومة. جرّب قناة ثانية؛ تطبيق التلفزيون ما عنده حدّ CORS."};
-  if(window.Hls&&Hls.isSupported()&&/\.m3u8(\?|$)/i.test(c.url)){
-    hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
+  const fail=()=>{$("playErr").textContent="تعذر تشغيل البث بالمتصفح — ممكن CORS أو لأن البث http أو صيغة غير مدعومة. جرّب قناة ثانية؛ تطبيق التلفزيون ما عنده حدّ CORS."};
+  // Xtream /live/.../id.ts streams: browser needs HLS, so try the .m3u8 twin
+  let playUrl=c.url;
+  if(/\/live\//i.test(playUrl)&&/\.ts(\?|$)/i.test(playUrl))playUrl=playUrl.replace(/\.ts(?=\?|$)/i,".m3u8");
+  if(window.Hls&&Hls.isSupported()&&/\.m3u8(\?|$)/i.test(playUrl)){
+    hls=new Hls();hls.loadSource(playUrl);hls.attachMedia(v);
     hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
     hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fail()});
   }else{
-    v.src=c.url;v.play().catch(()=>{});
+    v.src=playUrl;v.play().catch(()=>{});
     v.onerror=fail;
   }
 }
@@ -192,6 +212,7 @@ $("favNow").onclick=()=>current&&toggleFav(current);
 $("search").oninput=render;
 
 function accept(text,sourceLabel){
+  $("failHelp").style.display="none";
   channels=parseM3U(text);
   if(!channels.length){setStatus("ما لكيت قنوات صالحة بـ"+sourceLabel+". تأكد أنه ملف M3U صحيح.","err");render();return}
   const groups=new Set(channels.map(c=>c.group)).size;
@@ -205,8 +226,29 @@ const PROXIES=[
   {name:"وسيط 4",make:u=>"https://proxy.corsfix.com/?"+u},
   {name:"وسيط 5",make:u=>"https://cors.eu.org/"+u}
 ];
+// Xtream Codes get.php links: complete missing params and force HLS output for the browser
+function xtreamInfo(raw){
+  let u;try{u=new URL(raw)}catch(e){return null}
+  if(!/\/get\.php$/i.test(u.pathname))return null;
+  const hasCreds=!!(u.searchParams.get("username")&&u.searchParams.get("password"));
+  if(!u.searchParams.get("type"))u.searchParams.set("type","m3u_plus");
+  const out=(u.searchParams.get("output")||"").toLowerCase();
+  if(!out||out==="ts")u.searchParams.set("output","m3u8"); // .ts won't play in a browser
+  return {hasCreds,browserUrl:u.toString()};
+}
+function httpsTwin(raw){
+  try{const u=new URL(raw);if(u.protocol!=="http:")return null;u.protocol="https:";return u.toString()}catch(e){return null}
+}
+function showFailHelp(downloadUrl){
+  const a=$("openLinkBtn");
+  if(downloadUrl){a.href=downloadUrl;a.style.display=""}else a.style.display="none";
+  $("failHelp").style.display="block";
+  $("failHelp").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("uploadBtn").onclick=()=>$("file").click();
+$("pasteBtn").onclick=()=>{const d=document.querySelector("details");d.open=true;$("paste").focus();d.scrollIntoView({behavior:"smooth"})};
 async function fetchText(url,ms){
-  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||20000);
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||15000);
   try{
     const r=await fetch(url,{signal:ctl.signal,cache:"no-store"});
     if(!r.ok)throw new Error("HTTP "+r.status);
@@ -216,21 +258,33 @@ async function fetchText(url,ms){
   }finally{clearTimeout(t)}
 }
 $("load").onclick=async()=>{
-  const url=$("url").value.trim();
-  if(!safeUrl(url)){setStatus("اكتب رابط M3U صحيح يبدأ بـ http أو https.","err");return}
-  store.set("playlistUrl",url);
-  const attempts=[{name:"مباشرة",make:u=>u},...PROXIES];
+  const raw=$("url").value.trim();
+  if(!safeUrl(raw)){setStatus("اكتب رابط M3U صحيح يبدأ بـ http أو https.","err");return}
+  const xt=xtreamInfo(raw);
+  if(xt&&!xt.hasCreds){
+    setStatus("رابطك ناقص: رابط get.php لازم يكون كامل وبيه اسم المستخدم وكلمة السر بعد علامة الاستفهام، وبدونهم ما تطلع أي قناة. الصق الرابط الكامل هنا بس، ولا تبعثه لأي أحد.","err");
+    showFailHelp(null);return;
+  }
+  const url=xt?xt.browserUrl:raw; // completed Xtream link (type=m3u_plus, output=m3u8)
+  store.set("playlistUrl",raw);
+  $("failHelp").style.display="none";
+  const httpsUrl=httpsTwin(url);
+  const attempts=[];
+  if(httpsUrl)attempts.push({name:"نسخة https من نفس الخادم",url:httpsUrl,ms:12000});
+  attempts.push({name:"الرابط مباشرة",url:url,ms:12000});
+  PROXIES.forEach((p,i)=>attempts.push({name:p.name+" ("+(i+1)+" من "+PROXIES.length+")",url:p.make(url),ms:15000}));
   let lastErr="";
   for(let i=0;i<attempts.length;i++){
     const a=attempts[i];
-    setStatus(i===0?"جارٍ تحميل القائمة…":"المتصفح منع الجلب المباشر، دا أجرب "+a.name+" ("+i+" من "+PROXIES.length+")…");
+    setStatus(i===0?"جارٍ تحميل القائمة…":"ما وصلت بعد، دا أجرب "+a.name+"…");
     try{
-      const text=await fetchText(a.make(url));
-      accept(text,i===0?"الرابط":"الرابط عبر "+a.name);
+      const text=await fetchText(a.url,a.ms);
+      accept(text,i<2?"الرابط":"الرابط عبر "+a.name);
       return;
     }catch(e){lastErr=e&&e.name==="AbortError"?"انتهت مهلة الانتظار":(e.message||"Load failed")}
   }
-  setStatus("تعذر جلب القائمة حتى عبر الوسطاء ("+lastErr+"). تأكد أن الرابط شغال وما منتهي، أو الصق محتوى ملف M3U أو ارفعه من تحت. نفس الرابط ممكن يشتغل بتطبيق Android TV لأن ما عنده حدّ CORS.","err");
+  setStatus("تعذر جلب القائمة حتى عبر الوسطاء ("+lastErr+"). الخادم ممكن يحجب المتصفح والوسطاء، أو الرابط منتهي. سوّي الخطوات تحت: نزّل ملف القائمة من رابطك وارفعه هنا، وراح تطلع قنواتك. نفس الرابط ممكن يشتغل بتطبيق Android TV لأن ما عنده حدّ CORS.","err");
+  showFailHelp(url);
 };
 $("url").addEventListener("keydown",e=>{if(e.key==="Enter")$("load").click()});
 $("loadPaste").onclick=()=>accept($("paste").value,"المحتوى الملصوق");
@@ -238,7 +292,7 @@ $("file").onchange=async e=>{
   const f=e.target.files[0];if(f)accept(await f.text(),"الملف");
 };
 $("clear").onclick=()=>{
-  channels=[];$("url").value="";$("paste").value="";store.set("playlistUrl","");
+  channels=[];$("url").value="";$("paste").value="";store.set("playlistUrl","");$("failHelp").style.display="none";
   setStatus("انمسحت القائمة من الشاشة. المفضلة وسجل المشاهدة بقوا محفوظين بالمتصفح.");render();
 };
 const saved=store.get("playlistUrl","");
