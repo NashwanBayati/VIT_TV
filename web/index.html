@@ -3,150 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VIT TV — نسخة الويب التجريبية</title>
+<title>VIT TV</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
-:root{--blue:#0645b8;--blue2:#0b63e5;--bg:#eef4ff;--card:#fff;--text:#10233f;--muted:#5b6b82;--line:#d7e3f5}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#dbe9ff,var(--bg) 320px);color:var(--text)}
-header{padding:22px 4vw 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo{width:58px;height:58px;border-radius:16px;background:linear-gradient(145deg,var(--blue2),var(--blue));color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:0 10px 24px rgba(6,69,184,.3)}
-h1{margin:0;font-size:34px}h1 span{color:var(--blue)}.sub{color:var(--muted);margin-top:2px}
-main{padding:10px 4vw 50px}.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 28px rgba(16,35,63,.08);margin:14px 0}
-.row{display:flex;gap:10px;flex-wrap:wrap}input[type=url],input[type=search],textarea{flex:1;min-width:240px;padding:13px 15px;border:1.5px solid var(--line);border-radius:13px;font-size:16px;background:#f8fbff;color:var(--text)}
-textarea{width:100%;min-height:110px;direction:ltr;text-align:left}
-button{border:0;border-radius:13px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+:root{--blue:#0645b8;--bg:#eef4ff;--card:#fff;--text:#10233f;--muted:#5b6b82;--line:#d7e3f5;--green:#137333}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:18px 4vw 4px;display:flex;gap:12px;align-items:center}
+.logo{width:54px;height:54px;border-radius:15px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:900;font-size:21px}
+h1{margin:0;font-size:32px}h1 span{color:var(--blue)}.sub{color:var(--muted)}
+main{padding:10px 4vw 50px;max-width:1200px;margin:auto}
+button{border:0;border-radius:14px;padding:14px 18px;font-size:17px;font-weight:800;cursor:pointer;background:var(--blue);color:#fff}
 button.ghost{background:#e7efff;color:var(--blue)}button:active{transform:scale(.98)}
-.note{color:var(--muted);line-height:1.8;font-size:14.5px}.warn{background:#fff7e6;border:1px solid #f2d492;border-radius:13px;padding:12px 15px;line-height:1.8;font-size:14.5px}
-#status{font-weight:700;margin-top:10px;min-height:24px;line-height:1.8}.ok{color:#137333}.err{color:#b3261e}
-#failHelp{display:none;margin-top:14px;background:#fff7e6;border:1.5px solid #f2d492;border-radius:16px;padding:16px 18px;line-height:1.9}
-#failHelp h3{margin:0 0 6px;font-size:19px}#failHelp ol{margin:6px 0;padding-inline-start:22px}
-#failHelp .row{margin-top:10px}#failHelp a.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border-radius:13px;padding:13px 20px;font-weight:700;font-size:16px}
-#playerWrap{display:none;background:#071733;border-radius:20px;overflow:hidden;box-shadow:0 14px 36px rgba(7,23,51,.35);margin:16px 0}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.big button{padding:22px 10px;font-size:20px;border-radius:18px}
+.big button:nth-child(2){background:#0b7a55}.big button:nth-child(3){background:#7a3ea1}.big button:nth-child(4){background:#b85c06}.big button:nth-child(5){background:#374151}
+#status{font-weight:800;min-height:26px;line-height:1.8}.ok{color:var(--green)}.err{color:#b3261e}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.filters button{background:#fff;color:var(--blue);border:2px solid var(--line);flex:1;min-width:100px}
+.filters button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.filters .n{font-weight:400;font-size:14px;opacity:.85}
+input[type=search],input[type=url]{width:100%;padding:15px;border:2px solid var(--line);border-radius:14px;font-size:18px;background:#fff;color:var(--text)}
+.toggle{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 15px;margin-top:10px;font-weight:700;cursor:pointer}
+.toggle input{width:24px;height:24px}
+#playerWrap{display:none;background:#071733;border-radius:18px;overflow:hidden;margin:16px 0}
 video{width:100%;max-height:68vh;background:#000;display:block}
-.now{display:flex;align-items:center;gap:12px;padding:13px 17px;color:#fff;flex-wrap:wrap}.now b{font-size:20px}.now .grp{color:#a9c6f5}
-.now button{background:rgba(255,255,255,.14);padding:9px 15px}
-h2{margin:26px 2px 10px;font-size:23px}.count{color:var(--muted);font-size:15px;font-weight:400}
-.strip{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory}
-.card{flex:0 0 196px;scroll-snap-align:start;background:var(--card);border:2px solid transparent;border-radius:18px;padding:14px;cursor:pointer;box-shadow:0 6px 20px rgba(16,35,63,.09);position:relative;text-align:center}
-.card:hover,.card:focus{border-color:var(--blue2);outline:none;transform:translateY(-3px)}
-.card img,.ph{width:100%;height:104px;object-fit:contain;border-radius:12px;background:linear-gradient(145deg,#e7efff,#f8fbff);padding:8px}
-.ph{display:grid;place-items:center;font-size:40px;color:var(--blue);font-weight:900}
-.card .name{font-weight:800;margin-top:10px;line-height:1.45;min-height:44px;word-break:break-word}
-.card .grp{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.star{position:absolute;top:8px;inset-inline-start:8px;background:#fff;color:#f2a900;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;padding:0;font-size:19px;line-height:1;z-index:2}
-.empty{color:var(--muted);padding:8px 2px 18px;line-height:1.9}
-details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0}
-.tab{background:#e7efff;color:var(--blue);border:2px solid transparent}
-.tab[aria-selected="true"]{background:var(--blue);color:#fff;border-color:var(--blue2)}
-.tab .n{font-weight:400;opacity:.85;font-size:14px}
-.sources{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.sources button{background:#e7efff;color:var(--blue);padding:11px 16px}
-.sources button:hover{background:#d3e4ff}
-@media(max-width:640px){.card{flex-basis:158px}h1{font-size:28px}button{flex:1}}
+.now{display:flex;gap:10px;align-items:center;padding:12px 15px;color:#fff;flex-wrap:wrap}.now b{font-size:20px}
+.now button{background:rgba(255,255,255,.16)}
+#playErr{display:none;background:#5b1712;color:#ffd9d4;padding:14px 16px;line-height:1.9;font-size:17px}
+#playErr button{background:#fff;color:#5b1712;margin-inline-start:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px;margin-top:14px}
+.card{background:var(--card);border:2px solid transparent;border-radius:17px;padding:13px;cursor:pointer;text-align:center;box-shadow:0 5px 16px rgba(16,35,63,.08);position:relative}
+.card:hover{border-color:var(--blue)}
+.card img,.ph{width:100%;height:92px;object-fit:contain;border-radius:11px;background:#f2f7ff;padding:7px}
+.ph{display:grid;place-items:center;font-size:38px;color:var(--blue);font-weight:900}
+.name{font-weight:800;margin-top:9px;line-height:1.45;min-height:44px;word-break:break-word}
+.grp{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-block;margin-top:7px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:800;background:#e6f4ea;color:var(--green)}
+.badge.http{background:#fdecea;color:#b3261e}
+.star{position:absolute;top:7px;inset-inline-start:7px;background:#fff;color:#f2a900;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;padding:0;font-size:19px;z-index:2}
+.empty{color:var(--muted);line-height:1.9;font-size:17px;text-align:center;padding:25px}
+details{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:16px}
+summary{cursor:pointer;font-weight:800;color:var(--blue);font-size:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row input{flex:1;min-width:230px}
+.note{color:var(--muted);line-height:1.8}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">VIT</div>
-  <div>
-    <h1>VIT <span>TV</span></h1>
-    <div class="sub">نسخة الويب التجريبية — مشغل M3U فارغ، أنت تضيف رابطك بنفسك</div>
-  </div>
-</header>
+<header><div class="logo">VIT</div><div><h1>VIT <span>TV</span></h1><div class="sub">اضغط زر واحد واختار قناة — بس هيج</div></div></header>
 <main>
-  <section class="panel">
-    <div class="row">
-      <input id="url" type="url" dir="ltr" placeholder="https://example.com/playlist.m3u" aria-label="رابط M3U">
-      <button id="load">تحميل القنوات</button>
-      <button id="clear" class="ghost">مسح</button>
-    </div>
-    <div class="sources" aria-label="مصادر عامة من iptv-org">
-      <button type="button" class="src" data-section="channels" data-url="https://iptv-org.github.io/iptv/countries/iq.m3u">🇮🇶 قنوات العراق</button>
-      <button type="button" class="src" data-section="channels" data-url="https://iptv-org.github.io/iptv/languages/ara.m3u">قنوات عربية</button>
-      <button type="button" class="src" data-section="channels" data-url="https://iptv-org.github.io/iptv/countries/de.m3u">🇩🇪 قنوات ألمانيا</button>
-      <button type="button" class="src" data-section="movies" data-url="https://iptv-org.github.io/iptv/categories/movies.m3u">🎬 قنوات أفلام</button>
-      <button type="button" class="src" data-section="series" data-url="https://iptv-org.github.io/iptv/categories/series.m3u">📺 قنوات مسلسلات</button>
-    </div>
-    <p class="note">مصادر عامة اختيارية من مشروع <b>iptv-org</b> المفتوح على GitHub (قنوات بث مباشر منشورة من أصحابها). التطبيق نفسه يبقى مشغّلاً فارغاً: ما تنحمل أي قائمة إلا بضغطك، وتگدر دائماً تضيف رابط M3U الخاص بيك فوق.</p>
-    <div id="status" role="status"></div>
-    <div id="failHelp">
-      <h3>ما وصلت القائمة؟ سوّيها يدوياً بهالخطوات 👇</h3>
-      <ol>
-        <li>اضغط زر <b>«افتح رابطي لتنزيل الملف»</b> تحت — راح يفتح رابطك الكامل بتبويب جديد بالمتصفح.</li>
-        <li>إذا نزل ملف (غالباً اسمه ينتهي بـ <b>.m3u</b>) احفظه بجهازك. وإذا ظهر نص طويل يبدأ بـ <b>#EXTM3U</b>، حدّد الكل وانسخه.</li>
-        <li>ارجع لهالصفحة واضغط <b>«ارفع ملف M3U»</b> واختار الملف اللي نزلته — أو الصق النص المنسوخ بخانة اللصق تحت. راح تطلع قنواتك مباشرة.</li>
-      </ol>
-      <p class="note" style="margin:4px 0">ملاحظة: حتى بعد ما تطلع القنوات، تشغيل بعضها بالمتصفح ممكن يبقى محجوباً لأن البث <b>http</b> أو بسبب <b>CORS</b>. تطبيق Android TV ما عنده هالحدّ، ونفس الرابط يشتغل بيه عادة بدون هالمشاكل. ورفع الملف أأمن لخصوصيتك من الوسطاء، لأن رابطك وبياناتك ما يمرون عبر أي خادم وسيط.</p>
-      <div class="row">
-        <a id="openLinkBtn" class="btn" href="#" target="_blank" rel="noopener noreferrer">افتح رابطي لتنزيل الملف</a>
-        <button id="uploadBtn" type="button">ارفع ملف M3U</button>
-        <button id="pasteBtn" type="button" class="ghost">الصق المحتوى</button>
-      </div>
-    </div>
-    <p class="note">التطبيق ما يحتوي أي قنوات جاهزة. الرابط والمفضلة وسجل المشاهدة تنحفظ بمتصفحك فقط (localStorage)، وما تنرسل لأي خادم من عندنا. روابط Xtream Codes اللي تنتهي بـ <b>get.php</b> نكملها تلقائياً بصيغة مناسبة للمتصفح (HLS).</p>
-    <div class="warn">⚠️ إذا منع المتصفح جلب الرابط بسبب <b>CORS</b> أو لأنه <b>http</b>، راح نجرب نسخة <b>https</b> من نفس الخادم أولاً، وبعدها خوادم وسيطة عامة (Proxy) حتى توصل القائمة. تنبيه: عبر الوسيط رابط قائمتك يمر بخادم عام، فإذا بيه اسم مستخدم وكلمة مرور، <b>رفع الملف أأمن</b> — نزّل الملف من رابطك وارفعه من تحت، أو استخدم تطبيق Android TV.</div>
-    <details>
-      <summary>لصق محتوى M3U أو رفع ملف بدل الرابط</summary>
-      <textarea id="paste" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;...&quot; group-title=&quot;أخبار&quot;,اسم القناة&#10;https://.../stream.m3u8"></textarea>
-      <div class="row" style="margin-top:10px">
-        <button id="loadPaste">تشغيل المحتوى الملصوق</button>
-        <input id="file" type="file" accept=".m3u,.m3u8,text/plain" aria-label="رفع ملف M3U">
-      </div>
-    </details>
-  </section>
+  <div class="big" aria-label="مصادر جاهزة">
+    <button class="src" data-filter="arabic" data-url="https://iptv-org.github.io/iptv/countries/iq.m3u">🇮🇶 عراقي</button>
+    <button class="src" data-filter="arabic" data-url="https://iptv-org.github.io/iptv/languages/ara.m3u">🌙 عربي</button>
+    <button class="src" data-filter="movies" data-url="https://iptv-org.github.io/iptv/categories/movies.m3u">🎬 أفلام</button>
+    <button class="src" data-filter="series" data-url="https://iptv-org.github.io/iptv/categories/series.m3u">📺 مسلسلات</button>
+    <button class="src" data-filter="foreign" data-url="https://iptv-org.github.io/iptv/countries/de.m3u">🌍 أجنبي</button>
+  </div>
+  <div id="status" role="status">مصادر عامة من iptv-org. القنوات اللي رابطها http تنحجب بالمتصفح، فمخفية افتراضياً.</div>
 
   <section id="playerWrap">
     <video id="video" controls playsinline></video>
-    <div class="now">
-      <b id="nowName"></b><span class="grp" id="nowGroup"></span>
-      <button id="favNow">☆ مفضلة</button>
-      <button id="closePlayer">إغلاق</button>
-      <span id="playErr" style="color:#ffb4ab"></span>
+    <div id="playErr"><span id="playErrText"></span><button id="nextBtn" type="button">⏭ القناة اللي بعدها</button></div>
+    <div class="now"><b id="nowName"></b><span id="nowGroup"></span>
+      <button id="favNow" type="button">☆ مفضلة</button>
+      <button id="nextBtn2" type="button">⏭ اللي بعدها</button>
+      <button id="closePlayer" type="button">إغلاق</button>
     </div>
   </section>
 
-  <section class="panel" id="searchPanel" style="display:none">
-    <div class="tabs" role="tablist" aria-label="أقسام المحتوى">
-      <button type="button" class="tab" role="tab" data-section="all" aria-selected="true">الكل <span class="n" id="count-all"></span></button>
-      <button type="button" class="tab" role="tab" data-section="movies" aria-selected="false">🎬 أفلام <span class="n" id="count-movies"></span></button>
-      <button type="button" class="tab" role="tab" data-section="series" aria-selected="false">📺 مسلسلات <span class="n" id="count-series"></span></button>
-      <button type="button" class="tab" role="tab" data-section="channels" aria-selected="false">📡 قنوات <span class="n" id="count-channels"></span></button>
+  <section id="controls" style="display:none">
+    <div class="filters" aria-label="فلاتر">
+      <button data-filter="all" aria-pressed="true">الكل <span class="n" id="count-all"></span></button>
+      <button data-filter="arabic" aria-pressed="false">عربي <span class="n" id="count-arabic"></span></button>
+      <button data-filter="foreign" aria-pressed="false">أجنبي <span class="n" id="count-foreign"></span></button>
+      <button data-filter="movies" aria-pressed="false">🎬 أفلام <span class="n" id="count-movies"></span></button>
+      <button data-filter="series" aria-pressed="false">📺 مسلسلات <span class="n" id="count-series"></span></button>
+      <button data-filter="channels" aria-pressed="false">📡 قنوات <span class="n" id="count-channels"></span></button>
+      <button data-filter="favorites" aria-pressed="false">★ مفضلتي <span class="n" id="count-favorites"></span></button>
     </div>
-    <input id="search" type="search" placeholder="🔎 ابحث…" aria-label="بحث" style="width:100%">
+    <input id="search" type="search" placeholder="🔎 ابحث باسم القناة…" aria-label="بحث">
+    <label class="toggle"><input id="httpsOnly" type="checkbox" checked> بس القنوات اللي تشتغل بالمتصفح (https) — أخفي http المحجوبة <span id="hiddenCount"></span></label>
   </section>
 
-  <div id="rows"></div>
-  <p class="empty" id="empty">بعد ما تحمل قائمتك، تنقسم هنا إلى أفلام ومسلسلات وقنوات حسب مجموعات القائمة وأسمائها، مع متابعة المشاهدة والمفضلة.</p>
+  <div id="grid" class="grid"></div>
+  <p class="empty" id="empty">اضغط «عراقي» أو «عربي» أو «أفلام» فوق، وتطلع القنوات هنا.</p>
+
+  <details>
+    <summary>عندي رابط M3U خاص بيه</summary>
+    <div class="row">
+      <input id="url" type="url" dir="ltr" placeholder="https://example.com/playlist.m3u" aria-label="رابط M3U">
+      <button id="load" type="button">تحميل</button>
+      <input id="file" type="file" accept=".m3u,.m3u8,text/plain" aria-label="رفع ملف M3U">
+    </div>
+    <p class="note">التطبيق مشغّل فارغ: ما بيه قنوات جاهزة من عندنا، والمصادر فوق عامة من iptv-org وتنحمل بس بضغطك. رابطك والمفضلة تنحفظ بمتصفحك فقط. إذا رابطك بيه اسم مستخدم وكلمة مرور، رفع الملف أأمن من الوسطاء.</p>
+  </details>
 </main>
-
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const store={
-  get(k,d){try{const v=localStorage.getItem("vittv."+k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem("vittv."+k,JSON.stringify(v))}catch(e){}}
-};
-let channels=[], current=null, hls=null, activeSection="all";
-const SECTION_LABEL={all:"الكل",movies:"أفلام",series:"مسلسلات",channels:"قنوات"};
-// Classify by group-title first, then name: series/movie keywords, everything else is a channel.
-const SERIES_RE=/(مسلسل|series|tv[ -]?shows?|shows?|drama series)/i;
-const MOVIES_RE=/(أفلام|افلام|فيلم|سينما|movies?|films?|cinema|\bvod\b)/i;
-function sectionOf(c){
-  const g=String(c.group||""), n=String(c.name||"");
-  if(SERIES_RE.test(g)||SERIES_RE.test(n))return "series";
-  if(MOVIES_RE.test(g)||MOVIES_RE.test(n))return "movies";
-  return "channels";
-}
-const inSection=c=>activeSection==="all"||sectionOf(c)===activeSection;
-let favorites=store.get("favorites",[]);   // [{name,url,logo,group}]
-let recent=store.get("recent",[]);
+const store={get(k,d){try{const v=localStorage.getItem("vittv."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("vittv."+k,JSON.stringify(v))}catch(e){}}};
+let channels=[],visible=[],current=null,hls=null,filter="all";
+let favorites=store.get("favorites",[]);
 const key=c=>c.url+"|"+c.name;
 const isFav=c=>favorites.some(f=>key(f)===key(c));
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
-function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
-function setStatus(msg,cls){const s=$("status");s.textContent=msg;s.className=cls||""}
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function setStatus(m,c){$("status").textContent=m;$("status").className=c||""}
 
+const SERIES_RE=/(مسلسل|series|tv[ -]?shows?|shows?)/i;
+const MOVIES_RE=/(أفلام|افلام|فيلم|سينما|movies?|films?|cinema|\bvod\b)/i;
+const ARABIC_RE=/[\u0600-\u06FF]/;
+function classify(c){
+  const g=c.group||"",n=c.name||"";
+  c.kind=SERIES_RE.test(g)||SERIES_RE.test(n)?"series":(MOVIES_RE.test(g)||MOVIES_RE.test(n)?"movies":"channels");
+  const lang=(c.lang||"").toLowerCase(),country=(c.country||"").toLowerCase();
+  c.arabic=/arab|\bara\b|عرب/.test(lang)||["iq","sa","eg","ae","kw","qa","bh","om","jo","lb","sy","ps","ye","ly","tn","dz","ma","sd"].includes(country)||ARABIC_RE.test(n)||ARABIC_RE.test(g);
+  c.https=/^https:\/\//i.test(c.url);
+  return c;
+}
 function parseM3U(text){
   const out=[];let cur=null,group="";
   for(const raw of text.split(/\r?\n/)){
@@ -156,24 +129,28 @@ function parseM3U(text){
       for(const m of line.matchAll(/([\w-]+)="([^"]*)"/g))attrs[m[1].toLowerCase()]=m[2];
       const comma=line.indexOf(",");
       cur={name:(comma>=0?line.slice(comma+1):"").trim()||attrs["tvg-name"]||"قناة",
-           logo:safeUrl(attrs["tvg-logo"]||""),group:(attrs["group-title"]||group||"بدون مجموعة").trim(),url:""};
-    }else if(line.startsWith("#EXTGRP:")){
-      group=line.slice(8).trim();
-    }else if(line.startsWith("#")){
-      continue;
-    }else if(cur){
-      cur.url=line;if(safeUrl(cur.url))out.push(cur);cur=null;
-    }
+        logo:safeUrl(attrs["tvg-logo"]||""),group:(attrs["group-title"]||group||"").trim(),
+        lang:attrs["tvg-language"]||attrs["language"]||"",country:attrs["tvg-country"]||"",url:""};
+    }else if(line.startsWith("#EXTGRP:")){group=line.slice(8).trim()}
+    else if(line.startsWith("#")){continue}
+    else if(cur){cur.url=line;if(safeUrl(cur.url))out.push(classify(cur));cur=null}
   }
   return out;
 }
-
+function matches(c){
+  if($("httpsOnly").checked&&!c.https)return false;
+  if(filter==="arabic")return c.arabic;
+  if(filter==="foreign")return !c.arabic;
+  if(filter==="favorites")return isFav(c);
+  if(filter==="all")return true;
+  return c.kind===filter;
+}
 function card(c){
   const el=document.createElement("div");el.className="card";el.tabIndex=0;
-  el.innerHTML='<button class="star" title="مفضلة" aria-label="مفضلة">'+(isFav(c)?"★":"☆")+"</button>"+
-    (c.logo?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(c.logo)+'" alt="">'
-           :'<div class="ph">'+esc((c.name||"V").trim().charAt(0).toUpperCase())+"</div>")+
-    '<div class="name">'+esc(c.name)+'</div><div class="grp">'+esc(c.group)+"</div>";
+  el.innerHTML='<button class="star" aria-label="مفضلة">'+(isFav(c)?"★":"☆")+"</button>"+
+    (c.logo?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(c.logo)+'" alt="">':'<div class="ph">'+esc((c.name||"V").trim().charAt(0).toUpperCase())+"</div>")+
+    '<div class="name">'+esc(c.name)+'</div><div class="grp">'+esc(c.group)+"</div>"+
+    '<span class="badge'+(c.https?"":" http")+'">'+(c.https?"✓ يشتغل بالمتصفح":"http محجوب")+"</span>";
   const img=el.querySelector("img");
   if(img)img.onerror=()=>{const d=document.createElement("div");d.className="ph";d.textContent=(c.name||"V").trim().charAt(0).toUpperCase();img.replaceWith(d)};
   el.querySelector(".star").onclick=e=>{e.stopPropagation();toggleFav(c)};
@@ -181,168 +158,95 @@ function card(c){
   el.onkeydown=e=>{if(e.key==="Enter")play(c)};
   return el;
 }
-function section(title,list){
-  if(!list.length)return null;
-  const wrap=document.createElement("section");
-  wrap.innerHTML="<h2>"+esc(title)+' <span class="count">('+list.length+")</span></h2>";
-  const strip=document.createElement("div");strip.className="strip";
-  list.slice(0,300).forEach(c=>strip.appendChild(card(c)));
-  wrap.appendChild(strip);return wrap;
-}
 function render(){
+  $("controls").style.display=channels.length?"block":"none";
+  const counts={all:0,arabic:0,foreign:0,movies:0,series:0,channels:0,favorites:0};
+  let hiddenHttp=0;
+  channels.forEach(c=>{
+    if($("httpsOnly").checked&&!c.https){hiddenHttp++;return}
+    counts.all++;counts[c.arabic?"arabic":"foreign"]++;counts[c.kind]++;if(isFav(c))counts.favorites++;
+  });
+  for(const k in counts)$("count-"+k).textContent=channels.length?"("+counts[k]+")":"";
+  $("hiddenCount").textContent=hiddenHttp?"(مخفية "+hiddenHttp+" قناة http)":"";
+  document.querySelectorAll(".filters button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.filter===filter?"true":"false"));
   const q=$("search").value.trim().toLowerCase();
-  const rows=$("rows");rows.innerHTML="";
-  $("empty").style.display=channels.length?"none":"block";
-  $("searchPanel").style.display=channels.length?"block":"none";
-  const counts={all:channels.length,movies:0,series:0,channels:0};
-  channels.forEach(c=>counts[sectionOf(c)]++);
-  for(const k in counts){const el=$("count-"+k);if(el)el.textContent=channels.length?"("+counts[k]+")":""}
-  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.section===activeSection?"true":"false"));
-  $("search").placeholder="🔎 ابحث في "+SECTION_LABEL[activeSection]+"…";
-  const pool=channels.filter(inSection);
-  if(q){
-    const hits=pool.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));
-    const s=section("نتائج البحث في "+SECTION_LABEL[activeSection],hits);
-    rows.appendChild(s||Object.assign(document.createElement("p"),{className:"empty",textContent:"لا توجد نتيجة مطابقة للبحث في قسم "+SECTION_LABEL[activeSection]+"."}));
-    return;
-  }
-  [section("متابعة المشاهدة",recent.filter(inSection)),section("المفضلة",favorites.filter(inSection))].forEach(s=>s&&rows.appendChild(s));
-  const groups=new Map();
-  pool.forEach(c=>{if(!groups.has(c.group))groups.set(c.group,[]);groups.get(c.group).push(c)});
-  groups.forEach((list,g)=>{const s=section(g,list);s&&rows.appendChild(s)});
-  if(pool.length&&!rows.children.length)rows.appendChild(section(SECTION_LABEL[activeSection],pool));
-  if(channels.length&&!pool.length)rows.appendChild(Object.assign(document.createElement("p"),{className:"empty",textContent:"قائمتك ما بيها شي مصنّف ضمن "+SECTION_LABEL[activeSection]+" — جرّب قسماً ثانياً أو مصدراً عاماً من فوق."}));
+  visible=channels.filter(c=>matches(c)&&(!q||c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q)));
+  const grid=$("grid");grid.innerHTML="";
+  visible.slice(0,400).forEach(c=>grid.appendChild(card(c)));
+  $("empty").style.display=visible.length?"none":"block";
+  if(channels.length&&!visible.length)$("empty").textContent="ماكو شي بهذا الفلتر — جرّب «الكل» أو شيل علامة https حتى تطلع قنوات http.";
+  else if(visible.length>400)$("empty").style.display="block",$("empty").textContent="معروضة أول 400 — ابحث بالاسم حتى توصل أسرع.";
 }
 function toggleFav(c){
-  favorites=isFav(c)?favorites.filter(f=>key(f)!==key(c)):[{name:c.name,url:c.url,logo:c.logo,group:c.group},...favorites];
-  store.set("favorites",favorites);render();syncFavBtn();
+  favorites=isFav(c)?favorites.filter(f=>key(f)!==key(c)):[{name:c.name,url:c.url,logo:c.logo,group:c.group,lang:c.lang,country:c.country},...favorites].map(classify);
+  store.set("favorites",favorites);render();syncFav();
 }
-function syncFavBtn(){if(current)$("favNow").textContent=isFav(current)?"★ بالمفضلة":"☆ مفضلة"}
-
+function syncFav(){if(current)$("favNow").textContent=isFav(current)?"★ بالمفضلة":"☆ مفضلة"}
+function playNext(){
+  if(!visible.length)return;
+  const i=current?visible.findIndex(c=>key(c)===key(current)):-1;
+  play(visible[(i+1)%visible.length]);
+}
 function play(c){
   current=c;
-  recent=[{name:c.name,url:c.url,logo:c.logo,group:c.group},...recent.filter(r=>key(r)!==key(c))].slice(0,30);
-  store.set("recent",recent);
   $("playerWrap").style.display="block";
-  $("nowName").textContent=c.name;$("nowGroup").textContent=c.group;$("playErr").textContent="";
-  syncFavBtn();render();
+  $("nowName").textContent=c.name;$("nowGroup").textContent=c.group;
+  $("playErr").style.display="none";syncFav();
   $("playerWrap").scrollIntoView({behavior:"smooth",block:"start"});
   const v=$("video");
   if(hls){hls.destroy();hls=null}
   v.removeAttribute("src");v.load();
-  const fail=()=>{$("playErr").textContent="تعذر تشغيل البث بالمتصفح — ممكن CORS أو لأن البث http أو صيغة غير مدعومة. جرّب قناة ثانية؛ تطبيق التلفزيون ما عنده حدّ CORS."};
-  // Xtream /live/.../id.ts streams: browser needs HLS, so try the .m3u8 twin
-  let playUrl=c.url;
-  if(/\/live\//i.test(playUrl)&&/\.ts(\?|$)/i.test(playUrl))playUrl=playUrl.replace(/\.ts(?=\?|$)/i,".m3u8");
-  if(window.Hls&&Hls.isSupported()&&/\.m3u8(\?|$)/i.test(playUrl)){
-    hls=new Hls();hls.loadSource(playUrl);hls.attachMedia(v);
+  const fail=()=>{
+    $("playErrText").textContent="⚠️ هاي القناة ما اشتغلت بالمتصفح (ممكن البث واقف، أو CORS، أو http محجوب). لا تضل تنتظر — ";
+    $("playErr").style.display="block";
+  };
+  if(!c.https&&location.protocol==="https:"){fail();return}
+  let u=c.url;
+  if(/\/live\//i.test(u)&&/\.ts(\?|$)/i.test(u))u=u.replace(/\.ts(?=\?|$)/i,".m3u8");
+  if(window.Hls&&Hls.isSupported()&&/\.m3u8(\?|$)/i.test(u)){
+    hls=new Hls();hls.loadSource(u);hls.attachMedia(v);
     hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
     hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fail()});
-  }else{
-    v.src=playUrl;v.play().catch(()=>{});
-    v.onerror=fail;
-  }
+  }else{v.src=u;v.play().catch(()=>{});v.onerror=fail}
 }
-$("closePlayer").onclick=()=>{
-  const v=$("video");v.pause();if(hls){hls.destroy();hls=null}
-  v.removeAttribute("src");v.load();$("playerWrap").style.display="none";current=null;
-};
+$("nextBtn").onclick=playNext;$("nextBtn2").onclick=playNext;
 $("favNow").onclick=()=>current&&toggleFav(current);
+$("closePlayer").onclick=()=>{const v=$("video");v.pause();if(hls){hls.destroy();hls=null}v.removeAttribute("src");v.load();$("playerWrap").style.display="none";current=null};
 $("search").oninput=render;
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{activeSection=t.dataset.section;render()});
-document.querySelectorAll(".src").forEach(b=>b.onclick=()=>{
-  activeSection=b.dataset.section||"all";
-  $("url").value=b.dataset.url;
-  $("load").click();
-});
+$("httpsOnly").onchange=render;
+document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
+document.querySelectorAll(".src").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;$("url").value=b.dataset.url;loadUrl(b.dataset.url)});
 
-function accept(text,sourceLabel){
-  $("failHelp").style.display="none";
+function accept(text,label){
   channels=parseM3U(text);
-  if(!channels.length){setStatus("ما لكيت قنوات صالحة بـ"+sourceLabel+". تأكد أنه ملف M3U صحيح.","err");render();return}
-  const groups=new Set(channels.map(c=>c.group)).size;
-  const n={movies:0,series:0,channels:0};channels.forEach(c=>n[sectionOf(c)]++);
-  setStatus("تم تحميل "+channels.length+" عنصراً بـ"+groups+" مجموعة من "+sourceLabel+" ✓ أفلام: "+n.movies+"، مسلسلات: "+n.series+"، قنوات: "+n.channels+". اختار للتشغيل.","ok");
+  if(!channels.length){setStatus("ما لكيت قنوات صالحة بـ"+label+".","err");render();return}
+  const https=channels.filter(c=>c.https).length;
+  setStatus("تم تحميل "+channels.length+" قناة من "+label+" ✓ منها "+https+" تشتغل بالمتصفح (https) و"+(channels.length-https)+" http محجوبة ومخفية. اختار قناة.","ok");
   render();
+  $("controls").scrollIntoView({behavior:"smooth",block:"start"});
 }
-const PROXIES=[
-  {name:"وسيط 1",make:u=>"https://corsproxy.io/?url="+encodeURIComponent(u)},
-  {name:"وسيط 2",make:u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
-  {name:"وسيط 3",make:u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)},
-  {name:"وسيط 4",make:u=>"https://proxy.corsfix.com/?"+u},
-  {name:"وسيط 5",make:u=>"https://cors.eu.org/"+u}
-];
-// Xtream Codes get.php links: complete missing params and force HLS output for the browser
-function xtreamInfo(raw){
-  let u;try{u=new URL(raw)}catch(e){return null}
-  if(!/\/get\.php$/i.test(u.pathname))return null;
-  const hasCreds=!!(u.searchParams.get("username")&&u.searchParams.get("password"));
-  if(!u.searchParams.get("type"))u.searchParams.set("type","m3u_plus");
-  const out=(u.searchParams.get("output")||"").toLowerCase();
-  if(!out||out==="ts")u.searchParams.set("output","m3u8"); // .ts won't play in a browser
-  return {hasCreds,browserUrl:u.toString()};
-}
-function httpsTwin(raw){
-  try{const u=new URL(raw);if(u.protocol!=="http:")return null;u.protocol="https:";return u.toString()}catch(e){return null}
-}
-function showFailHelp(downloadUrl){
-  const a=$("openLinkBtn");
-  if(downloadUrl){a.href=downloadUrl;a.style.display=""}else a.style.display="none";
-  $("failHelp").style.display="block";
-  $("failHelp").scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-$("uploadBtn").onclick=()=>$("file").click();
-$("pasteBtn").onclick=()=>{const d=document.querySelector("details");d.open=true;$("paste").focus();d.scrollIntoView({behavior:"smooth"})};
+const PROXIES=[u=>"https://corsproxy.io/?url="+encodeURIComponent(u),u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)];
 async function fetchText(url,ms){
-  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||15000);
-  try{
-    const r=await fetch(url,{signal:ctl.signal,cache:"no-store"});
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    const text=await r.text();
-    if(!/#EXTM3U|#EXTINF/i.test(text))throw new Error("الرد مو قائمة M3U");
-    return text;
-  }finally{clearTimeout(t)}
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
+  try{const r=await fetch(url,{signal:ctl.signal,cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+    const text=await r.text();if(!/#EXTM3U|#EXTINF/i.test(text))throw new Error("مو قائمة M3U");return text}
+  finally{clearTimeout(t)}
 }
-$("load").onclick=async()=>{
-  const raw=$("url").value.trim();
+async function loadUrl(raw){
   if(!safeUrl(raw)){setStatus("اكتب رابط M3U صحيح يبدأ بـ http أو https.","err");return}
-  const xt=xtreamInfo(raw);
-  if(xt&&!xt.hasCreds){
-    setStatus("رابطك ناقص: رابط get.php لازم يكون كامل وبيه اسم المستخدم وكلمة السر بعد علامة الاستفهام، وبدونهم ما تطلع أي قناة. الصق الرابط الكامل هنا بس، ولا تبعثه لأي أحد.","err");
-    showFailHelp(null);return;
-  }
-  const url=xt?xt.browserUrl:raw; // completed Xtream link (type=m3u_plus, output=m3u8)
   store.set("playlistUrl",raw);
-  $("failHelp").style.display="none";
-  const httpsUrl=httpsTwin(url);
-  const attempts=[];
-  if(httpsUrl)attempts.push({name:"نسخة https من نفس الخادم",url:httpsUrl,ms:12000});
-  attempts.push({name:"الرابط مباشرة",url:url,ms:12000});
-  PROXIES.forEach((p,i)=>attempts.push({name:p.name+" ("+(i+1)+" من "+PROXIES.length+")",url:p.make(url),ms:15000}));
-  let lastErr="";
+  const attempts=[raw,...PROXIES.map(p=>p(raw))];
   for(let i=0;i<attempts.length;i++){
-    const a=attempts[i];
-    setStatus(i===0?"جارٍ تحميل القائمة…":"ما وصلت بعد، دا أجرب "+a.name+"…");
-    try{
-      const text=await fetchText(a.url,a.ms);
-      accept(text,i<2?"الرابط":"الرابط عبر "+a.name);
-      return;
-    }catch(e){lastErr=e&&e.name==="AbortError"?"انتهت مهلة الانتظار":(e.message||"Load failed")}
+    setStatus(i===0?"جارٍ تحميل القنوات…":"دا أجرب طريق ثاني ("+i+" من "+PROXIES.length+")…");
+    try{accept(await fetchText(attempts[i],15000),i===0?"الرابط":"الرابط عبر وسيط");return}catch(e){}
   }
-  setStatus("تعذر جلب القائمة حتى عبر الوسطاء ("+lastErr+"). الخادم ممكن يحجب المتصفح والوسطاء، أو الرابط منتهي. سوّي الخطوات تحت: نزّل ملف القائمة من رابطك وارفعه هنا، وراح تطلع قنواتك. نفس الرابط ممكن يشتغل بتطبيق Android TV لأن ما عنده حدّ CORS.","err");
-  showFailHelp(url);
-};
+  setStatus("تعذر جلب القائمة — الرابط ممكن منتهي أو الخادم يحجب المتصفح. نزّل ملف M3U من رابطك وارفعه من «عندي رابط خاص» تحت.","err");
+}
+$("load").onclick=()=>{filter="all";loadUrl($("url").value.trim())};
 $("url").addEventListener("keydown",e=>{if(e.key==="Enter")$("load").click()});
-$("loadPaste").onclick=()=>accept($("paste").value,"المحتوى الملصوق");
-$("file").onchange=async e=>{
-  const f=e.target.files[0];if(f)accept(await f.text(),"الملف");
-};
-$("clear").onclick=()=>{
-  channels=[];activeSection="all";$("search").value="";$("url").value="";$("paste").value="";store.set("playlistUrl","");$("failHelp").style.display="none";
-  setStatus("انمسحت القائمة من الشاشة. المفضلة وسجل المشاهدة بقوا محفوظين بالمتصفح.");render();
-};
+$("file").onchange=async e=>{const f=e.target.files[0];if(f){filter="all";accept(await f.text(),"الملف")}};
 const saved=store.get("playlistUrl","");
-if(saved){$("url").value=saved;setStatus("رابطك السابق محفوظ بالمتصفح — اضغط «تحميل القنوات» حتى ترجع قنواتك.")}
+if(saved)$("url").value=saved;
 render();
 </script>
 </body>
