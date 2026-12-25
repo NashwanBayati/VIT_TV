@@ -112,15 +112,23 @@ function setStatus(m,c){$("status").textContent=m;$("status").className=c||""}
 const SERIES_RE=/(مسلسل|series|tv[ -]?shows?|shows?)/i;
 const MOVIES_RE=/(أفلام|افلام|فيلم|سينما|movies?|films?|cinema|\bvod\b)/i;
 const ARABIC_RE=/[\u0600-\u06FF]/;
+const ARAB_COUNTRIES=["iq","sa","eg","ae","kw","qa","bh","om","jo","lb","sy","ps","ye","ly","tn","dz","ma","sd","mr","so","dj","km"];
+function countryFromId(id){
+  // iptv-org playlists carry no tvg-country/tvg-language; the country is
+  // only in tvg-id, e.g. "AlIraqia.iq@SD" or "Channel.sa".
+  const m=String(id||"").match(/\.([a-z]{2})(?:@|$)/i);
+  return m?m[1].toLowerCase():"";
+}
 function classify(c){
   const g=c.group||"",n=c.name||"";
   c.kind=SERIES_RE.test(g)||SERIES_RE.test(n)?"series":(MOVIES_RE.test(g)||MOVIES_RE.test(n)?"movies":"channels");
+  if(!c.country)c.country=countryFromId(c.id);
   const lang=(c.lang||"").toLowerCase(),country=(c.country||"").toLowerCase();
-  c.arabic=/arab|\bara\b|عرب/.test(lang)||["iq","sa","eg","ae","kw","qa","bh","om","jo","lb","sy","ps","ye","ly","tn","dz","ma","sd"].includes(country)||ARABIC_RE.test(n)||ARABIC_RE.test(g);
+  c.arabic=c.arabicHint===true||/arab|\bara\b|عرب/.test(lang)||ARAB_COUNTRIES.includes(country)||ARABIC_RE.test(n)||ARABIC_RE.test(g);
   c.https=/^https:\/\//i.test(c.url);
   return c;
 }
-function parseM3U(text){
+function parseM3U(text,arabicHint){
   const out=[];let cur=null,group="";
   for(const raw of text.split(/\r?\n/)){
     const line=raw.trim();if(!line)continue;
@@ -130,10 +138,11 @@ function parseM3U(text){
       const comma=line.indexOf(",");
       cur={name:(comma>=0?line.slice(comma+1):"").trim()||attrs["tvg-name"]||"قناة",
         logo:safeUrl(attrs["tvg-logo"]||""),group:(attrs["group-title"]||group||"").trim(),
-        lang:attrs["tvg-language"]||attrs["language"]||"",country:attrs["tvg-country"]||"",url:""};
+        id:attrs["tvg-id"]||"",
+        lang:attrs["tvg-language"]||attrs["language"]||"",country:attrs["tvg-country"]||countryFromId(attrs["tvg-id"]),url:""};
     }else if(line.startsWith("#EXTGRP:")){group=line.slice(8).trim()}
     else if(line.startsWith("#")){continue}
-    else if(cur){cur.url=line;if(safeUrl(cur.url))out.push(classify(cur));cur=null}
+    else if(cur){cur.url=line;cur.arabicHint=arabicHint===true;if(safeUrl(cur.url))out.push(classify(cur));cur=null}
   }
   return out;
 }
@@ -178,7 +187,7 @@ function render(){
   else if(visible.length>400)$("empty").style.display="block",$("empty").textContent="معروضة أول 400 — ابحث بالاسم حتى توصل أسرع.";
 }
 function toggleFav(c){
-  favorites=isFav(c)?favorites.filter(f=>key(f)!==key(c)):[{name:c.name,url:c.url,logo:c.logo,group:c.group,lang:c.lang,country:c.country},...favorites].map(classify);
+  favorites=isFav(c)?favorites.filter(f=>key(f)!==key(c)):[{name:c.name,url:c.url,logo:c.logo,group:c.group,lang:c.lang,country:c.country,id:c.id||"",arabicHint:c.arabicHint===true},...favorites].map(classify);
   store.set("favorites",favorites);render();syncFav();
 }
 function syncFav(){if(current)$("favNow").textContent=isFav(current)?"★ بالمفضلة":"☆ مفضلة"}
@@ -217,8 +226,8 @@ $("httpsOnly").onchange=render;
 document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
 document.querySelectorAll(".src").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;$("url").value=b.dataset.url;loadUrl(b.dataset.url)});
 
-function accept(text,label){
-  channels=parseM3U(text);
+function accept(text,label,arabicHint){
+  channels=parseM3U(text,arabicHint);
   if(!channels.length){setStatus("ما لكيت قنوات صالحة بـ"+label+".","err");render();return}
   const https=channels.filter(c=>c.https).length;
   setStatus("تم تحميل "+channels.length+" قناة من "+label+" ✓ منها "+https+" تشتغل بالمتصفح (https) و"+(channels.length-https)+" http محجوبة ومخفية. اختار قناة.","ok");
@@ -238,7 +247,7 @@ async function loadUrl(raw){
   const attempts=[raw,...PROXIES.map(p=>p(raw))];
   for(let i=0;i<attempts.length;i++){
     setStatus(i===0?"جارٍ تحميل القنوات…":"دا أجرب طريق ثاني ("+i+" من "+PROXIES.length+")…");
-    try{accept(await fetchText(attempts[i],15000),i===0?"الرابط":"الرابط عبر وسيط");return}catch(e){}
+    try{accept(await fetchText(attempts[i],15000),i===0?"الرابط":"الرابط عبر وسيط",/\/languages\/ara\.m3u/i.test(raw));return}catch(e){}
   }
   setStatus("تعذر جلب القائمة — الرابط ممكن منتهي أو الخادم يحجب المتصفح. نزّل ملف M3U من رابطك وارفعه من «عندي رابط خاص» تحت.","err");
 }
