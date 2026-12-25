@@ -36,6 +36,13 @@ h2{margin:26px 2px 10px;font-size:23px}.count{color:var(--muted);font-size:15px;
 .star{position:absolute;top:8px;inset-inline-start:8px;background:#fff;color:#f2a900;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;padding:0;font-size:19px;line-height:1;z-index:2}
 .empty{color:var(--muted);padding:8px 2px 18px;line-height:1.9}
 details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0}
+.tab{background:#e7efff;color:var(--blue);border:2px solid transparent}
+.tab[aria-selected="true"]{background:var(--blue);color:#fff;border-color:var(--blue2)}
+.tab .n{font-weight:400;opacity:.85;font-size:14px}
+.sources{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sources button{background:#e7efff;color:var(--blue);padding:11px 16px}
+.sources button:hover{background:#d3e4ff}
 @media(max-width:640px){.card{flex-basis:158px}h1{font-size:28px}button{flex:1}}
 </style>
 </head>
@@ -54,6 +61,14 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--blue)
       <button id="load">تحميل القنوات</button>
       <button id="clear" class="ghost">مسح</button>
     </div>
+    <div class="sources" aria-label="مصادر عامة من iptv-org">
+      <button type="button" class="src" data-section="channels" data-url="https://iptv-org.github.io/iptv/countries/iq.m3u">🇮🇶 قنوات العراق</button>
+      <button type="button" class="src" data-section="channels" data-url="https://iptv-org.github.io/iptv/languages/ara.m3u">قنوات عربية</button>
+      <button type="button" class="src" data-section="channels" data-url="https://iptv-org.github.io/iptv/countries/de.m3u">🇩🇪 قنوات ألمانيا</button>
+      <button type="button" class="src" data-section="movies" data-url="https://iptv-org.github.io/iptv/categories/movies.m3u">🎬 قنوات أفلام</button>
+      <button type="button" class="src" data-section="series" data-url="https://iptv-org.github.io/iptv/categories/series.m3u">📺 قنوات مسلسلات</button>
+    </div>
+    <p class="note">مصادر عامة اختيارية من مشروع <b>iptv-org</b> المفتوح على GitHub (قنوات بث مباشر منشورة من أصحابها). التطبيق نفسه يبقى مشغّلاً فارغاً: ما تنحمل أي قائمة إلا بضغطك، وتگدر دائماً تضيف رابط M3U الخاص بيك فوق.</p>
     <div id="status" role="status"></div>
     <div id="failHelp">
       <h3>ما وصلت القائمة؟ سوّيها يدوياً بهالخطوات 👇</h3>
@@ -92,11 +107,17 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--blue)
   </section>
 
   <section class="panel" id="searchPanel" style="display:none">
-    <input id="search" type="search" placeholder="🔎 ابحث عن قناة…" aria-label="بحث عن قناة" style="width:100%">
+    <div class="tabs" role="tablist" aria-label="أقسام المحتوى">
+      <button type="button" class="tab" role="tab" data-section="all" aria-selected="true">الكل <span class="n" id="count-all"></span></button>
+      <button type="button" class="tab" role="tab" data-section="movies" aria-selected="false">🎬 أفلام <span class="n" id="count-movies"></span></button>
+      <button type="button" class="tab" role="tab" data-section="series" aria-selected="false">📺 مسلسلات <span class="n" id="count-series"></span></button>
+      <button type="button" class="tab" role="tab" data-section="channels" aria-selected="false">📡 قنوات <span class="n" id="count-channels"></span></button>
+    </div>
+    <input id="search" type="search" placeholder="🔎 ابحث…" aria-label="بحث" style="width:100%">
   </section>
 
   <div id="rows"></div>
-  <p class="empty" id="empty">بعد ما تحمل قائمتك، تظهر هنا صفوف: متابعة المشاهدة، المفضلة، ثم مجموعات قنواتك.</p>
+  <p class="empty" id="empty">بعد ما تحمل قائمتك، تنقسم هنا إلى أفلام ومسلسلات وقنوات حسب مجموعات القائمة وأسمائها، مع متابعة المشاهدة والمفضلة.</p>
 </main>
 
 <script>
@@ -106,7 +127,18 @@ const store={
   get(k,d){try{const v=localStorage.getItem("vittv."+k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem("vittv."+k,JSON.stringify(v))}catch(e){}}
 };
-let channels=[], current=null, hls=null;
+let channels=[], current=null, hls=null, activeSection="all";
+const SECTION_LABEL={all:"الكل",movies:"أفلام",series:"مسلسلات",channels:"قنوات"};
+// Classify by group-title first, then name: series/movie keywords, everything else is a channel.
+const SERIES_RE=/(مسلسل|series|tv[ -]?shows?|shows?|drama series)/i;
+const MOVIES_RE=/(أفلام|افلام|فيلم|سينما|movies?|films?|cinema|\bvod\b)/i;
+function sectionOf(c){
+  const g=String(c.group||""), n=String(c.name||"");
+  if(SERIES_RE.test(g)||SERIES_RE.test(n))return "series";
+  if(MOVIES_RE.test(g)||MOVIES_RE.test(n))return "movies";
+  return "channels";
+}
+const inSection=c=>activeSection==="all"||sectionOf(c)===activeSection;
 let favorites=store.get("favorites",[]);   // [{name,url,logo,group}]
 let recent=store.get("recent",[]);
 const key=c=>c.url+"|"+c.name;
@@ -162,17 +194,24 @@ function render(){
   const rows=$("rows");rows.innerHTML="";
   $("empty").style.display=channels.length?"none":"block";
   $("searchPanel").style.display=channels.length?"block":"none";
+  const counts={all:channels.length,movies:0,series:0,channels:0};
+  channels.forEach(c=>counts[sectionOf(c)]++);
+  for(const k in counts){const el=$("count-"+k);if(el)el.textContent=channels.length?"("+counts[k]+")":""}
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.section===activeSection?"true":"false"));
+  $("search").placeholder="🔎 ابحث في "+SECTION_LABEL[activeSection]+"…";
+  const pool=channels.filter(inSection);
   if(q){
-    const hits=channels.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));
-    const s=section("نتائج البحث",hits);
-    rows.appendChild(s||Object.assign(document.createElement("p"),{className:"empty",textContent:"لا توجد قناة مطابقة للبحث."}));
+    const hits=pool.filter(c=>c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q));
+    const s=section("نتائج البحث في "+SECTION_LABEL[activeSection],hits);
+    rows.appendChild(s||Object.assign(document.createElement("p"),{className:"empty",textContent:"لا توجد نتيجة مطابقة للبحث في قسم "+SECTION_LABEL[activeSection]+"."}));
     return;
   }
-  [section("متابعة المشاهدة",recent),section("المفضلة",favorites)].forEach(s=>s&&rows.appendChild(s));
+  [section("متابعة المشاهدة",recent.filter(inSection)),section("المفضلة",favorites.filter(inSection))].forEach(s=>s&&rows.appendChild(s));
   const groups=new Map();
-  channels.forEach(c=>{if(!groups.has(c.group))groups.set(c.group,[]);groups.get(c.group).push(c)});
+  pool.forEach(c=>{if(!groups.has(c.group))groups.set(c.group,[]);groups.get(c.group).push(c)});
   groups.forEach((list,g)=>{const s=section(g,list);s&&rows.appendChild(s)});
-  if(channels.length&&!rows.children.length)rows.appendChild(section("جميع القنوات",channels));
+  if(pool.length&&!rows.children.length)rows.appendChild(section(SECTION_LABEL[activeSection],pool));
+  if(channels.length&&!pool.length)rows.appendChild(Object.assign(document.createElement("p"),{className:"empty",textContent:"قائمتك ما بيها شي مصنّف ضمن "+SECTION_LABEL[activeSection]+" — جرّب قسماً ثانياً أو مصدراً عاماً من فوق."}));
 }
 function toggleFav(c){
   favorites=isFav(c)?favorites.filter(f=>key(f)!==key(c)):[{name:c.name,url:c.url,logo:c.logo,group:c.group},...favorites];
@@ -210,13 +249,20 @@ $("closePlayer").onclick=()=>{
 };
 $("favNow").onclick=()=>current&&toggleFav(current);
 $("search").oninput=render;
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{activeSection=t.dataset.section;render()});
+document.querySelectorAll(".src").forEach(b=>b.onclick=()=>{
+  activeSection=b.dataset.section||"all";
+  $("url").value=b.dataset.url;
+  $("load").click();
+});
 
 function accept(text,sourceLabel){
   $("failHelp").style.display="none";
   channels=parseM3U(text);
   if(!channels.length){setStatus("ما لكيت قنوات صالحة بـ"+sourceLabel+". تأكد أنه ملف M3U صحيح.","err");render();return}
   const groups=new Set(channels.map(c=>c.group)).size;
-  setStatus("تم تحميل "+channels.length+" قناة بـ"+groups+" مجموعة من "+sourceLabel+" ✓ اختار قناة للتشغيل.","ok");
+  const n={movies:0,series:0,channels:0};channels.forEach(c=>n[sectionOf(c)]++);
+  setStatus("تم تحميل "+channels.length+" عنصراً بـ"+groups+" مجموعة من "+sourceLabel+" ✓ أفلام: "+n.movies+"، مسلسلات: "+n.series+"، قنوات: "+n.channels+". اختار للتشغيل.","ok");
   render();
 }
 const PROXIES=[
@@ -292,7 +338,7 @@ $("file").onchange=async e=>{
   const f=e.target.files[0];if(f)accept(await f.text(),"الملف");
 };
 $("clear").onclick=()=>{
-  channels=[];$("url").value="";$("paste").value="";store.set("playlistUrl","");$("failHelp").style.display="none";
+  channels=[];activeSection="all";$("search").value="";$("url").value="";$("paste").value="";store.set("playlistUrl","");$("failHelp").style.display="none";
   setStatus("انمسحت القائمة من الشاشة. المفضلة وسجل المشاهدة بقوا محفوظين بالمتصفح.");render();
 };
 const saved=store.get("playlistUrl","");
