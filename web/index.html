@@ -94,7 +94,7 @@ summary{cursor:pointer;font-weight:800;color:var(--blue);font-size:17px}
       <button id="load" type="button">تحميل</button>
       <input id="file" type="file" accept=".m3u,.m3u8,text/plain" aria-label="رفع ملف M3U">
     </div>
-    <p class="note">التطبيق مشغّل فارغ: ما بيه قنوات جاهزة من عندنا، والمصادر فوق عامة من iptv-org وتنحمل بس بضغطك. رابطك والمفضلة تنحفظ بمتصفحك فقط. إذا رابطك بيه اسم مستخدم وكلمة مرور، رفع الملف أأمن من الوسطاء.</p>
+    <p class="note">التطبيق مشغّل فارغ: ما بيه قنوات جاهزة من عندنا، والمصادر فوق عامة من iptv-org وتنحمل بس بضغطك. رابطك والمفضلة تنحفظ بمتصفحك فقط. التحميل يجرّب الرابط مباشرة أولاً، وإذا حجبه المتصفح (CORS أو http) يجرّب وسطاء CORS عامين واحداً بعد واحد — والوسيط يشوف رابطك، فإذا بيه اسم مستخدم وكلمة مرور (مثل Xtream) رفع ملف M3U أأمن. ملاحظة: حتى لو انحملت القائمة، القنوات اللي بثها http تنحجب داخل صفحة https، فتبقى مخفية بفلتر https؛ تشغيلها يحتاج خادم https أو تطبيق التلفزيون/الأندرويد.</p>
   </details>
 </main>
 <script>
@@ -228,28 +228,54 @@ document.querySelectorAll(".src").forEach(b=>b.onclick=()=>{filter=b.dataset.fil
 
 function accept(text,label,arabicHint){
   channels=parseM3U(text,arabicHint);
-  if(!channels.length){setStatus("ما لكيت قنوات صالحة بـ"+label+".","err");render();return}
-  const https=channels.filter(c=>c.https).length;
-  setStatus("تم تحميل "+channels.length+" قناة من "+label+" ✓ منها "+https+" تشتغل بالمتصفح (https) و"+(channels.length-https)+" http محجوبة ومخفية. اختار قناة.","ok");
+  if(!channels.length){setStatus("ما لكيت قنوات صالحة بـ"+label+".","err");render();return false}
+  const https=channels.filter(c=>c.https).length,http=channels.length-https;
+  setStatus("تم تحميل "+channels.length+" قناة ✓ نجح التحميل "+label+". منها "+https+" بثها https وتشتغل بالمتصفح"+
+    (http?"، و"+http+" بثها http محجوبة داخل صفحة https ومخفية بفلتر https (تشغيلها يحتاج خادم https أو تطبيق التلفزيون/الأندرويد)":"")+
+    (https?". اختار قناة.":". ماكو قناة https بهاي القائمة، فما راح تشتغل هنا بالمتصفح."),https?"ok":"err");
   render();
   $("controls").scrollIntoView({behavior:"smooth",block:"start"});
+  return true;
 }
-const PROXIES=[u=>"https://corsproxy.io/?url="+encodeURIComponent(u),u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)];
+// Playlist fetching: direct first, then public CORS proxies one by one.
+// Xtream/private links are usually http with no CORS headers, so the direct
+// fetch from this https page is blocked (mixed content / CORS) and a proxy
+// is the only way the browser can read the list at all. Note the proxy sees
+// the full URL, credentials included — the UI warns about this and offers
+// file upload as the safer route.
+const PROXIES=[
+  {name:"وسيط allorigins",make:u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
+  {name:"وسيط codetabs",make:u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)},
+  {name:"وسيط corsproxy.io",make:u=>"https://corsproxy.io/?url="+encodeURIComponent(u)}
+];
 async function fetchText(url,ms){
   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
   try{const r=await fetch(url,{signal:ctl.signal,cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
-    const text=await r.text();if(!/#EXTM3U|#EXTINF/i.test(text))throw new Error("مو قائمة M3U");return text}
+    const text=await r.text();if(!/#EXTM3U|#EXTINF/i.test(text))throw new Error("الرد مو قائمة M3U");return text}
+  catch(e){throw new Error(e&&e.name==="AbortError"?"انتهت المهلة":(e&&e.message)||"فشل الاتصال")}
   finally{clearTimeout(t)}
 }
 async function loadUrl(raw){
   if(!safeUrl(raw)){setStatus("اكتب رابط M3U صحيح يبدأ بـ http أو https.","err");return}
   store.set("playlistUrl",raw);
-  const attempts=[raw,...PROXIES.map(p=>p(raw))];
+  const mixed=/^http:\/\//i.test(raw)&&location.protocol==="https:";
+  const attempts=[
+    {name:"مباشرة من الرابط",url:raw,ms:12000},
+    ...PROXIES.map(p=>({name:"عبر "+p.name,url:p.make(raw),ms:30000}))
+  ];
+  const failures=[];
   for(let i=0;i<attempts.length;i++){
-    setStatus(i===0?"جارٍ تحميل القنوات…":"دا أجرب طريق ثاني ("+i+" من "+PROXIES.length+")…");
-    try{accept(await fetchText(attempts[i],15000),i===0?"الرابط":"الرابط عبر وسيط",/\/languages\/ara\.m3u/i.test(raw));return}catch(e){}
+    const a=attempts[i];
+    setStatus("جارٍ تحميل القنوات… المحاولة "+(i+1)+" من "+attempts.length+": "+a.name+
+      (i===0&&mixed?" (رابط http داخل صفحة https، المتصفح غالباً يحجبه وننتقل للوسطاء)":"")+
+      (failures.length?" — قبلها فشل: "+failures.join("؛ "):""));
+    try{
+      const text=await fetchText(a.url,a.ms);
+      if(accept(text,a.name,/\/languages\/ara\.m3u/i.test(raw)))return;
+      failures.push(a.name+": ماكو قنوات صالحة");
+    }catch(e){failures.push(a.name+": "+e.message)}
   }
-  setStatus("تعذر جلب القائمة — الرابط ممكن منتهي أو الخادم يحجب المتصفح. نزّل ملف M3U من رابطك وارفعه من «عندي رابط خاص» تحت.","err");
+  setStatus("تعذر جلب القائمة بكل الطرق — "+failures.join("؛ ")+". الرابط ممكن منتهي أو الخادم يحجب المتصفح والوسطاء. نزّل ملف M3U من رابطك وارفعه من «عندي رابط M3U خاص بيه» تحت، وهاي الطريقة تتجاوز الحجب كله.","err");
 }
 $("load").onclick=()=>{filter="all";loadUrl($("url").value.trim())};
 $("url").addEventListener("keydown",e=>{if(e.key==="Enter")$("load").click()});
